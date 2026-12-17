@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+if [ -x ../../../work/java/Contents/Home/bin/java ]; then
+  export JAVA_HOME="$PWD/../../../work/java/Contents/Home"
+  export GRADLE_USER_HOME="$PWD/../../../work/gradle"
+fi
+exec ./gradlew "$@"
