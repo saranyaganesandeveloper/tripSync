@@ -9,13 +9,6 @@ import com.tripsync.model.TripRequest;
 import com.tripsync.model.TripResponse;
 import com.tripsync.service.TripService;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
-
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,9 +16,11 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/trips")
 public class TripController {
+    private final TripService tripService;
 
-    @Autowired
-    TripService tripService;
+    public TripController(TripService tripService) {
+        this.tripService = tripService;
+    }
 
     @Operation(summary = "Preview dates and traveler count without saving")
     @ApiResponse(responseCode = "200", useReturnTypeSchema = true, description = "Success")
