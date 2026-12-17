@@ -16,8 +16,6 @@ import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -61,10 +59,5 @@ public class TripController {
     @GetMapping("/gettravelerdetailsbyid/{tripId}")
     public ResponseEntity<Trip> gettravelerdetailsbyid(@PathVariable Long tripId) {
         return tripService.gettravelerdetailsbyid(tripId);
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    ProblemDetail invalidTrip(IllegalArgumentException error) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, error.getMessage());
     }
 }

@@ -2,6 +2,7 @@ package com.tripsync.service;
 
 import com.tripsync.entity.Trip;
 import com.tripsync.entity.TripStatus;
+import com.tripsync.exception.TripNotFoundException;
 import com.tripsync.model.TripRequest;
 import com.tripsync.model.TripResponse;
 import com.tripsync.repository.TripRepository;
@@ -30,19 +31,14 @@ public class TripServiceImpl implements TripService {
     @Override
     @Transactional(readOnly = true)
     public ResponseEntity<Integer> getTravelerCount(Long tripId) {
-        return repository.findById(tripId)
-                .map(trip -> trip.getTravelers().size())
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        Trip trip = repository.findById(tripId).orElseThrow(() -> new TripNotFoundException(tripId));
+        return ResponseEntity.ok(trip.getTravelers().size());
     }
 
     @Override
     public ResponseEntity<Trip> gettravelerdetailsbyid(Long tripId) {
-        return repository.findById(tripId)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
-
-
+        Trip trip = repository.findById(tripId).orElseThrow(() -> new TripNotFoundException(tripId));
+        return ResponseEntity.ok(trip);
     }
 
     private Trip newTrip(TripRequest request) {

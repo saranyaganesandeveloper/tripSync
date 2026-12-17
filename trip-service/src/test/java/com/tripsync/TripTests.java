@@ -49,13 +49,28 @@ class TripTests {
 
     @Test void missingTripReturnsNotFound() throws Exception {
         mvc.perform(get("/api/trips/gettravelercount").param("tripId", "999999"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message").value("Trip with id 999999 was not found."))
+                .andExpect(jsonPath("$.path").value("/api/trips/gettravelercount"));
+    }
+
+    @Test void missingTripDetailsReturnsStandardError() throws Exception {
+        mvc.perform(get("/api/trips/gettravelerdetailsbyid/999999"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.path").value("/api/trips/gettravelerdetailsbyid/999999"));
     }
 
     @Test void invalidDatesDoNotPersist() throws Exception {
         mvc.perform(post("/api/trips/postTrip").contentType("application/json")
                 .content(sample().put("endDate", "2027-05-09").toString()))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("End date must be after start date."))
+                .andExpect(jsonPath("$.path").value("/api/trips/postTrip"));
         assertThat(trips.count()).isZero();
     }
 
@@ -93,6 +108,10 @@ class TripTests {
     @Test void blankName() throws Exception {
         var body = sample();
         ((ObjectNode) body.at("/travelers/0")).put("firstName", "");
-        preview(body).andExpect(status().isBadRequest());
+        preview(body).andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.error").value("Bad Request"))
+                .andExpect(jsonPath("$.message").exists())
+                .andExpect(jsonPath("$.path").value("/api/trips/preview"));
     }
 }
